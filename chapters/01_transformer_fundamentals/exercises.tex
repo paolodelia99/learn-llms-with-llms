@@ -1,0 +1,41 @@
+% ============================================================
+% exercises.tex
+% Chapter exercises and mastery checklist.
+% ============================================================
+
+\section{Exercises and mastery checklist}
+
+Work through these exercises without looking up the solution first. Write out dimensions explicitly.
+
+\subsection{Conceptual and mathematical exercises}
+\begin{enumerate}
+  \item Let $B=4$, $T=128$, $\dmodel=512$ and $H=8$. Compute $\dhead$ and give the shapes of $Q$, $K$, $V$, the attention score tensor and the output of multi-head attention.
+  \item Starting from $Q,K\in\R^{T\times\dhead}$, derive the shape of $QK\transpose$ and explain why softmax is applied along the key-position axis.
+  \item Under the simplifying assumptions used in the notes, derive the approximate variance of an unscaled dot-product attention logit. Explain how division by $\sqrt{\dhead}$ changes its scale.
+  \item Write the causal mask for a sequence of length four. Which positions may token 2 attend to, using one-based indexing?
+  \item Explain why a decoder-only Transformer can process all training positions in parallel while still enforcing autoregressive factorization.
+  \item For an encoder--decoder model, identify the source of $Q$, $K$ and $V$ in cross-attention. Give the cross-attention score tensor shape.
+  \item Compare Pre-LN and Post-LN equations. Identify the location of the identity path in each.
+  \item Derive the leading parameter count for a block with $\dff=4d$ and no biases. Why does changing $H$ not alter that leading count if $d$ stays fixed?
+\end{enumerate}
+
+\subsection{Implementation exercises}
+\begin{enumerate}
+  \item Add dropout to the attention weights and FFN, and explain where dropout is applied.
+  \item Add a key-padding mask and combine it with the causal mask. Test a batch containing sequences of different lengths.
+  \item Implement a bidirectional attention option by making the causal mask optional. Verify that future-token perturbations can then affect earlier outputs.
+  \item Add token embeddings, learned positional embeddings, a stack of $L$ blocks, a final LayerNorm and a vocabulary projection. This gives you a minimal decoder-only language model skeleton.
+  \item Count the parameters in your implementation programmatically and compare the result with a hand calculation.
+\end{enumerate}
+
+\subsection{Mastery checklist}
+\begin{itemize}
+  \item[$\square$] I can derive the attention equation and explain every term.
+  \item[$\square$] I can track all tensor dimensions through multi-head attention without guessing.
+  \item[$\square$] I can explain the difference between causal masking, padding masking and cross-attention.
+  \item[$\square$] I can describe the computation performed by an encoder, decoder and encoder--decoder model.
+  \item[$\square$] I can explain why the FFN is position-wise and why residual connections are used.
+  \item[$\square$] I can distinguish Pre-LN from Post-LN.
+  \item[$\square$] I can estimate the parameters and leading FLOPs of a Transformer block.
+  \item[$\square$] My PyTorch block passes shape, finiteness and causality tests.
+\end{itemize}

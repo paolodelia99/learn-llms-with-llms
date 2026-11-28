@@ -1,0 +1,87 @@
+% ============================================================
+% main.tex
+% Entry point of the book. This file defines structure only:
+% it loads configuration, declares the front matter, and inputs
+% one chapter file per week/topic. Actual explanations live under
+% chapters/, diagrams under figures/, and Python code under code/.
+%
+% Compile with:
+%   latexmk -pdf -interaction=nonstopmode main.tex
+% ============================================================
+
+\documentclass[11pt,a4paper,openany]{book}
+
+% ---------- Global configuration ----------
+\input{config/packages}
+\input{config/formatting}
+\input{config/commands}
+
+% ---------- Document metadata ----------
+\title{Understanding Large Language Models}
+\author{LLM Study Notes}
+\date{\today}
+
+\begin{document}
+
+% ============================================================
+% Front matter (roman page numbers)
+% ============================================================
+\frontmatter
+\pagestyle{plain}
+
+\begin{titlepage}
+  \centering
+  \vspace*{1.7cm}
+  {\Large\textcolor{blue}{A Mathematical and Systems-Oriented Study of Large Language Models}}\\[1.2cm]
+  {\huge\bfseries\textcolor{navy}{Understanding Large Language Models}}\\[0.35cm]
+  {\LARGE From the Transformer to Modern LLM Architectures}\\[1.2cm]
+  \rule{0.82\textwidth}{0.8pt}\\[0.55cm]
+  {\large Lecture notes, derivations, implementation guide and exercises}\\[0.35cm]
+  \rule{0.82\textwidth}{0.8pt}
+  \vfill
+  \begin{tabular}{rl}
+    \textbf{Level:} & Graduate / advanced practitioner \\
+    \textbf{Prerequisites:} & Linear algebra, probability, neural networks, PyTorch \\
+    \textbf{Format:} & Weekly chapters with derivations and labs \\
+    \textbf{Main outcome:} & Understand and implement modern LLM architectures
+  \end{tabular}
+  \vfill
+  {\large Study notes - version 0.1.0}\\[0.2cm]
+  {\large \today}
+\end{titlepage}
+
+\tableofcontents
+
+\input{chapters/00_introduction}
+
+% ============================================================
+% Main matter (arabic page numbers)
+% ============================================================
+\mainmatter
+\pagestyle{fancy}
+
+% ---------- Part I: Transformer fundamentals (Week 1) ----------
+\part{Transformer Fundamentals}
+\input{chapters/01_transformer_fundamentals/chapter}
+
+% ---------- Future parts ----------
+% Add one \part + \input per topic group as the book grows.
+%
+% \part{Modern Transformer Architectures}
+% \input{chapters/02_modern_transformers/chapter}
+%
+% \part{LLM Pretraining}
+% \input{chapters/03_pretraining/chapter}
+%
+% \part{Attention Efficiency}
+% \input{chapters/04_attention_efficiency/chapter}
+
+% ============================================================
+% Back matter
+% ============================================================
+\backmatter
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,43 @@
+% ============================================================
+% packages.tex
+% Package loading only. Keep this file free of layout choices and
+% custom commands so it is easy to audit and reorder.
+% ============================================================
+
+% ---------- Encoding and fonts ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+% ---------- Page geometry ----------
+\usepackage[a4paper,margin=2.35cm,headheight=14pt]{geometry}
+\usepackage{microtype}
+
+% ---------- Mathematics ----------
+\usepackage{amsmath,amssymb,mathtools,bm}
+
+% ---------- Tables ----------
+\usepackage{booktabs,tabularx,array,multirow}
+
+% ---------- Lists and colour ----------
+\usepackage{enumitem}
+\usepackage{xcolor}
+
+% ---------- Code listings ----------
+\usepackage{listings}
+
+% ---------- Headers and section styling ----------
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+
+% ---------- Links ----------
+% url must be loaded before hyperref so that \url keeps its link.
+\usepackage{url}
+\usepackage{hyperref}
+
+% ---------- Typography and graphics ----------
+\usepackage{parskip}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,matrix}

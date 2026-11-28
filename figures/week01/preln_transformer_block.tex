@@ -1,0 +1,25 @@
+% Figure body: pre-LN causal Transformer block with residual paths.
+% Used by chapters/01_transformer_fundamentals/transformer_block.tex
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[flowbox, text width=15mm] (x) {$x^{(\ell)}$};
+  \node[opbox, right=of x, text width=18mm] (ln1) {LayerNorm\\$\mathrm{LN}_1$};
+  \node[opbox, right=of ln1, text width=22mm] (attn) {Causal multi-head\\self-attention};
+  \node[sumcircle, right=of attn] (sum1) {$+$};
+  \node[opbox, right=of sum1, text width=18mm] (ln2) {LayerNorm\\$\mathrm{LN}_2$};
+  \node[opbox, right=of ln2, text width=19mm] (ffn) {Position-wise\\FFN};
+  \node[sumcircle, right=of ffn] (sum2) {$+$};
+  \node[flowbox, right=of sum2, text width=17mm] (y) {$x^{(\ell+1)}$};
+  \draw[flowarrow] (x) -- (ln1);
+  \draw[flowarrow] (ln1) -- (attn);
+  \draw[flowarrow] (attn) -- (sum1);
+  \draw[flowarrow] (sum1) -- node[above, font=\scriptsize] {$h^{(\ell)}$} (ln2);
+  \draw[flowarrow] (ln2) -- (ffn);
+  \draw[flowarrow] (ffn) -- (sum2);
+  \draw[flowarrow] (sum2) -- (y);
+  % First residual path: x bypasses LN+attention and enters the first addition.
+  \draw[skiparrow] (x.north) -- ++(0,10mm) -| node[pos=0.25, above, font=\scriptsize, text=codegreen] {residual} (sum1.north);
+  % Second residual path: h bypasses LN+FFN and enters the second addition.
+  \draw[skiparrow] (sum1.south) -- ++(0,-10mm) -| node[pos=0.72, below, font=\scriptsize, text=codegreen] {residual} (sum2.south);
+\end{tikzpicture}%
+}

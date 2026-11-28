@@ -1,0 +1,17 @@
+% Figure body: raw text to initial hidden states.
+% Used by chapters/01_transformer_fundamentals/tokenization_embeddings.tex
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[flowbox] (raw) {Raw text\\\texttt{``Hello''}};
+  \node[flowbox, right=of raw] (tok) {Tokenizer\\token pieces};
+  \node[flowbox, right=of tok] (ids) {Token IDs\\$i_1,\ldots,i_T$};
+  \node[flowbox, right=of ids] (emb) {Embedding lookup\\$E[i_t,:]$};
+  \node[sumcircle, right=8mm of emb] (plus) {$+$};
+  \node[flowbox, right=8mm of plus] (x0) {Initial states\\$X_0\in\R^{B\times T\times d}$};
+  \node[mutedbox, below=8mm of plus] (pos) {Position signal\\$P$};
+  \draw[flowarrow] (raw) -- (tok);
+  \draw[flowarrow] (tok) -- (ids);
+  \draw[flowarrow] (ids) -- (emb);
+  \draw[flowarrow] (emb) -- (plus);
+  \draw[flowarrow] (pos) -- (plus);
+  \draw[flowarrow] (plus) -- (x0);
+\end{tikzpicture}

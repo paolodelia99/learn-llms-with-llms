@@ -1,0 +1,57 @@
+% ============================================================
+% tokenization_embeddings.tex
+% ============================================================
+
+\section{From token IDs to vector representations}
+
+\subsection{Tokenization and vocabulary IDs}
+
+A language model usually does not operate directly on characters or words. A tokenizer maps raw text into a sequence of discrete symbols called \keyterm{tokens}. The tokenizer's vocabulary contains $V$ entries, each assigned an integer ID in $\{0,\ldots,V-1\}$.
+
+For example, the sentence
+\begin{quote}
+\texttt{Transformers are useful.}
+\end{quote}
+may be split into whole words, word fragments or punctuation tokens, depending on the tokenizer. The model receives IDs, not the original text.
+
+Tokenization is a separate algorithmic component from the Transformer itself. Common subword approaches include byte-pair encoding (BPE), WordPiece and unigram language-model tokenization. We will study tokenizer design in more depth during the pretraining module.
+
+\subsection{Learned token embeddings}
+
+The model maps each token ID to a dense vector using an embedding matrix
+\[
+E\in\R^{V\times\dmodel}.
+\]
+If the token at position $t$ has ID $i_t$, its token embedding is the row $E_{i_t,:}$. The overall path from text to the first hidden-state tensor is shown in Figure~\ref{fig:token-to-hidden}. For a batch of sequences, the embedding lookup produces
+\[
+X_{\mathrm{tok}}\in\R^{B\times T\times\dmodel}.
+\]
+The entries of $E$ are trainable parameters learned jointly with the rest of the model through backpropagation. They are not normally assigned fixed semantic meanings in advance; useful geometric and functional structure emerges as the model is optimized for its training objective.
+
+\subsection{Why position must be represented}
+
+Self-attention, without any positional information, does not know whether one token appeared before or after another. More precisely, self-attention without positional signals is permutation-equivariant: permuting the input token representations permutes the outputs in the same way. It therefore cannot, by itself, distinguish sequences that contain the same token vectors in different orders.
+
+A Transformer must inject position information. In the original Transformer, a positional vector is added to the token embedding:
+\[
+X_0 = X_{\mathrm{tok}} + P,
+\qquad
+P\in\R^{T\times\dmodel}.
+\]
+The same positional table is broadcast over the batch. The original paper used fixed sinusoidal encodings; learned absolute position embeddings are another simple option.
+
+For the sinusoidal scheme, for position $p$ and feature index $i$:
+\begin{align*}
+PE(p,2i)   &= \sin\left(p/10000^{2i/\dmodel}\right),\\
+PE(p,2i+1) &= \cos\left(p/10000^{2i/\dmodel}\right).
+\end{align*}
+The paired sine and cosine channels provide position-dependent signals at different frequencies.
+
+\caution{Positional encoding is not the same thing as token embedding. Token embeddings represent token identity; positional mechanisms provide information about sequence order or relative displacement. Modern models often use mechanisms such as RoPE rather than adding a learned or sinusoidal position vector. RoPE is covered in Week 2.}
+
+\begin{figure}[H]
+\centering
+\input{figures/week01/token_to_hidden}
+\caption{From raw text to the initial Transformer hidden states. The embedding lookup supplies token identity; the positional signal supplies sequence-order information.}
+\label{fig:token-to-hidden}
+\end{figure}

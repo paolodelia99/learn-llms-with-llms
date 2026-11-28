@@ -1,0 +1,37 @@
+% ============================================================
+% implementation_lab.tex
+% The listings are loaded from code/week01/ so the source of
+% truth is real, runnable Python rather than duplicated snippets.
+% ============================================================
+
+\section{Implementation lab: a causal Transformer block in PyTorch}
+\label{sec:implementation-lab}
+
+The following implementation is deliberately explicit. It uses a combined QKV projection, reshapes it into heads, applies a causal mask, merges the heads, and then applies a pre-LN residual block with a GELU MLP. It is a pedagogical baseline, not a production-optimized implementation.
+
+The code is maintained outside the \LaTeX{} source under \texttt{code/week01/}. The listings below are included directly from those files, so the book and the runnable code cannot drift apart.
+
+\subsection{Multi-head causal self-attention}
+
+\lstinputlisting[caption={A minimal causal multi-head self-attention module (\texttt{attention.py})}, label={lst:attention}]{code/week01/attention.py}
+
+\subsection{Feed-forward network and pre-LN block}
+
+\lstinputlisting[caption={A simple pre-LN Transformer block (\texttt{transformer\_block.py})}, label={lst:transformer-block}]{code/week01/transformer_block.py}
+
+\subsection{Shape and causality tests}
+
+The next checks verify basic invariants. They do not prove that the implementation is fully correct, but they catch several common errors.
+
+\lstinputlisting[caption={Sanity checks for shapes and causal masking (\texttt{tests.py})}, label={lst:tests}]{code/week01/tests.py}
+
+\note{\textbf{Why the causality test works.} In a causal block, a position can attend only to itself and earlier positions. Therefore, changing the inputs at positions 10 and later must not alter outputs at positions 0 through 9. The test is run in evaluation mode to disable any stochastic training-time behavior.}
+
+\subsection{Implementation caveats}
+
+\begin{itemize}
+  \item This code omits dropout, padding masks, positional encodings, embeddings, a final normalization layer and the language-model output head.
+  \item The boolean mask has shape $(T,T)$ and broadcasts over batch and head dimensions. PyTorch's \texttt{masked\_fill} treats \texttt{True} as the entries to replace.
+  \item The implementation explicitly materializes the $T\times T$ score and probability tensors. Optimized attention kernels can avoid materializing the full attention matrix in high-bandwidth memory.
+  \item A production implementation should use a numerically stable, hardware-optimized attention path when available, and should test its masking conventions carefully.
+\end{itemize}

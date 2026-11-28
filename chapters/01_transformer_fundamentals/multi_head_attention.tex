@@ -1,0 +1,72 @@
+% ============================================================
+% multi_head_attention.tex
+% ============================================================
+
+\section{Multi-head attention}
+
+\subsection{Why multiple heads?}
+
+A single attention head computes one set of query--key compatibility patterns. Multi-head attention runs several attention operations in parallel, each with its own learned projections. This gives the layer multiple learned subspaces in which to compare and aggregate information.
+
+The motivation is representational flexibility, not a guarantee that each head will learn a clean human-interpretable role. In trained models, heads can be redundant, specialized, or difficult to interpret.
+
+\subsection{Projection, split and concatenate}
+
+Let the number of heads be $H$ and choose
+\[
+\dhead=\frac{\dmodel}{H},
+\]
+assuming divisibility. A common implementation uses three combined projection matrices:
+\[
+W_Q,W_K,W_V\in\R^{\dmodel\times\dmodel}.
+\]
+The projected tensors are reshaped into $H$ heads. In PyTorch-style shape notation:
+\begin{align*}
+X &: (B,T,\dmodel),\\
+Q,K,V &: (B,H,T,\dhead).
+\end{align*}
+For each head $h$, compute
+\[
+O_h=\Attention(Q_h,K_h,V_h).
+\]
+Concatenate the head outputs along the feature dimension and apply an output projection:
+\[
+\operatorname{MHA}(X)=
+\operatorname{Concat}(O_1,\ldots,O_H)W_O,
+\qquad W_O\in\R^{\dmodel\times\dmodel}.
+\]
+The parallel-head computation is summarized in Figure~\ref{fig:multihead-attention}. The final shape is again $(B,T,\dmodel)$, so the attention sublayer can be added to its residual input.
+
+\subsection{Tensor shapes in the common implementation}
+
+\begin{center}
+\begin{tabularx}{0.98\linewidth}{@{}l X l@{}}
+\toprule
+\textbf{Step} & \textbf{Operation} & \textbf{Shape} \\
+\midrule
+Combined projection & $[Q\;K\;V]=XW_{QKV}$ & $B\times T\times 3d$ \\
+Separate Q/K/V & Split final dimension into three & each $B\times T\times d$ \\
+Add head dimension & View as $B\times T\times H\times \dhead$ & $B\times T\times H\times \dhead$ \\
+Move head axis & Transpose dimensions 1 and 2 & $B\times H\times T\times \dhead$ \\
+Scores & $QK\transpose$ & $B\times H\times T\times T$ \\
+Weights & Row-wise softmax & $B\times H\times T\times T$ \\
+Weighted values & $AV$ & $B\times H\times T\times \dhead$ \\
+Merge heads & Transpose and reshape & $B\times T\times d$ \\
+Output projection & $OW_O$ & $B\times T\times d$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Here and below, $d$ is shorthand for $\dmodel$ when the meaning is clear.
+
+\subsection{What does the output projection do?}
+
+The concatenation places the head outputs side-by-side. The learned matrix $W_O$ then mixes information across the concatenated feature dimensions. Without this projection, the heads would be concatenated but not explicitly recombined by a learned linear transformation at that point.
+
+\begin{figure}[H]
+\centering
+\input{figures/week01/multi_head_attention}
+\caption{Multi-head attention runs several independently projected attention heads in parallel, concatenates their outputs, and mixes the concatenated features with $W_O$. Three boxes are drawn schematically; the actual number is $H$.}
+\label{fig:multihead-attention}
+\end{figure}
+
+\caution{Increasing the number of heads while keeping $\dmodel$ fixed does not, by itself, increase the total width of the Q/K/V projections. It divides the same total projected width into more, narrower heads. It does, however, change each head's dimension and the attention patterns that can be represented.}

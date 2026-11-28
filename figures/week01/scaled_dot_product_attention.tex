@@ -1,0 +1,27 @@
+% Figure body: scaled dot-product attention dataflow.
+% Used by chapters/01_transformer_fundamentals/attention.tex
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=6mm and 7mm]
+  \node[flowbox, text width=15mm] (x) {$X$};
+  \node[opbox, right=of x, yshift=13mm, text width=17mm] (q) {Query\\projection};
+  \node[opbox, right=of x, text width=17mm] (k) {Key\\projection};
+  \node[opbox, right=of x, yshift=-13mm, text width=17mm] (v) {Value\\projection};
+  \node[flowbox, right=13mm of k, yshift=7mm, text width=21mm] (scores) {$QK^\top$\\similarity scores};
+  \node[opbox, right=of scores, text width=23mm] (scale) {Scale by $1/\sqrt{d_h}$\\and add mask $M$};
+  \node[flowbox, right=of scale, text width=18mm] (sm) {Row-wise\\softmax};
+  \node[flowbox, right=of sm, text width=16mm] (a) {Weights\\$A$};
+  \node[opbox, right=13mm of a, yshift=-9mm, text width=20mm] (mix) {Weighted sum\\$AV$};
+  \node[flowbox, right=of mix, text width=16mm] (out) {Output\\$O$};
+  \draw[flowarrow] (x.east) -- ++(3mm,0) |- (q.west);
+  \draw[flowarrow] (x.east) -- (k.west);
+  \draw[flowarrow] (x.east) -- ++(3mm,0) |- (v.west);
+  \draw[flowarrow] (q.east) -- (scores.west);
+  \draw[flowarrow] (k.east) -- ++(4mm,0) |- (scores.south west);
+  \draw[flowarrow] (scores) -- (scale);
+  \draw[flowarrow] (scale) -- (sm);
+  \draw[flowarrow] (sm) -- (a);
+  \draw[flowarrow] (a.east) -- ++(5mm,0) |- (mix.north);
+  \draw[flowarrow] (v.east) -- ++(34mm,0) |- (mix.south);
+  \draw[flowarrow] (mix) -- (out);
+\end{tikzpicture}%
+}

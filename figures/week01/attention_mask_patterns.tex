@@ -1,0 +1,29 @@
+% Figure body: bidirectional, causal and padding mask patterns.
+% Used by chapters/01_transformer_fundamentals/transformer_architectures.tex
+\begin{tikzpicture}[scale=0.9]
+  \node[paneltitle, font=\scriptsize\bfseries] at (0.50,0.38) {Bidirectional};
+  \node[paneltitle, font=\scriptsize\bfseries] at (3.20,0.38) {Causal};
+  \node[paneltitle, font=\scriptsize\bfseries] at (5.90,0.38) {Padding key};
+  % Rows are query positions; columns are key positions.
+  % Bidirectional: every query can see every key.
+  \foreach \x in {0,...,3} {\foreach \y in {0,...,3} {
+    \fill[blue!22] ({-0.14+0.32*\x},{-0.02-0.32*\y}) rectangle ({0.15+0.32*\x},{-0.31-0.32*\y});
+    \draw[white, line width=0.6pt] ({-0.14+0.32*\x},{-0.02-0.32*\y}) rectangle ({0.15+0.32*\x},{-0.31-0.32*\y});
+  }}
+  % Causal: query i can see keys j <= i.
+  \foreach \x in {0,...,3} {\foreach \y in {0,...,3} {
+    \ifnum\x>\y \fill[gray!22] ({2.56+0.32*\x},{-0.02-0.32*\y}) rectangle ({2.85+0.32*\x},{-0.31-0.32*\y});
+    \else \fill[blue!22] ({2.56+0.32*\x},{-0.02-0.32*\y}) rectangle ({2.85+0.32*\x},{-0.31-0.32*\y}); \fi
+    \draw[white, line width=0.6pt] ({2.56+0.32*\x},{-0.02-0.32*\y}) rectangle ({2.85+0.32*\x},{-0.31-0.32*\y});
+  }}
+  % Padding example: key position 4 is padding and is invisible to all queries.
+  \foreach \x in {0,...,3} {\foreach \y in {0,...,3} {
+    \ifnum\x=3 \fill[gray!22] ({5.26+0.32*\x},{-0.02-0.32*\y}) rectangle ({5.55+0.32*\x},{-0.31-0.32*\y});
+    \else \fill[blue!22] ({5.26+0.32*\x},{-0.02-0.32*\y}) rectangle ({5.55+0.32*\x},{-0.31-0.32*\y}); \fi
+    \draw[white, line width=0.6pt] ({5.26+0.32*\x},{-0.02-0.32*\y}) rectangle ({5.55+0.32*\x},{-0.31-0.32*\y});
+  }}
+  \fill[blue!35] (1.72,-1.62) rectangle (1.88,-1.46);
+  \node[font=\scriptsize, anchor=west] at (1.94,-1.54) {allowed};
+  \fill[gray!35] (3.22,-1.62) rectangle (3.38,-1.46);
+  \node[font=\scriptsize, anchor=west] at (3.44,-1.54) {blocked};
+\end{tikzpicture}

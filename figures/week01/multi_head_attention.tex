@@ -1,0 +1,26 @@
+% Figure body: parallel attention heads with concatenation and W_O.
+% Used by chapters/01_transformer_fundamentals/multi_head_attention.tex
+\resizebox{0.96\linewidth}{!}{%
+\begin{tikzpicture}[node distance=7mm and 7mm]
+  \node[flowbox, text width=15mm] (x) {$X$};
+  \node[opbox, right=of x, text width=25mm] (proj) {Q, K, V\\linear projections};
+  \node[mutedbox, right=of proj, text width=22mm] (split) {Reshape and split\\into $H$ heads};
+  \node[flowbox, right=13mm of split, yshift=12mm, text width=22mm] (h1) {Head 1\\attention};
+  \node[flowbox, right=13mm of split, text width=22mm] (h2) {Head 2\\attention};
+  \node[flowbox, right=13mm of split, yshift=-12mm, text width=22mm] (hh) {Head $H$\\attention};
+  \node[mutedbox, right=of h2, text width=22mm] (cat) {Concatenate\\head outputs};
+  \node[opbox, right=of cat, text width=20mm] (wo) {Output\\projection $W_O$};
+  \node[flowbox, right=of wo, text width=15mm] (y) {$Y$};
+  \draw[flowarrow] (x) -- (proj);
+  \draw[flowarrow] (proj) -- (split);
+  \draw[flowarrow] (split.east) -- ++(4mm,0) |- (h1.west);
+  \draw[flowarrow] (split.east) -- (h2.west);
+  \draw[flowarrow] (split.east) -- ++(4mm,0) |- (hh.west);
+  \draw[flowarrow] (h1.east) -- ++(4mm,0) |- (cat.north west);
+  \draw[flowarrow] (h2) -- (cat);
+  \draw[flowarrow] (hh.east) -- ++(4mm,0) |- (cat.south west);
+  \draw[flowarrow] (cat) -- (wo);
+  \draw[flowarrow] (wo) -- (y);
+  \node[tensorlabel, below=2mm of split] {parallel heads};
+\end{tikzpicture}%
+}

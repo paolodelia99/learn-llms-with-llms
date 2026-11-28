@@ -1,0 +1,101 @@
+% ============================================================
+% transformer_architectures.tex
+% Masks, cross-attention and the three Transformer families.
+% ============================================================
+
+\section{Attention masks and the three Transformer families}
+
+The attention mask controls which key positions each query position may use. A mask is commonly added to the attention logits before softmax. Allowed entries receive zero; disallowed entries receive $-\infty$ (or a sufficiently negative finite value in some implementations).
+
+\subsection{Bidirectional self-attention}
+
+In an encoder, each token can generally attend to every token in the same input sequence. The attention matrix has no causal upper-triangular restriction. Padding positions may still need to be masked so that valid tokens do not attend to padding symbols.
+
+\subsection{Causal self-attention}
+
+An autoregressive decoder must not use future tokens when predicting the next token. For query position $i$ and key position $j$, the causal rule is
+\[
+M_{ij}=\begin{cases}
+0, & j\leq i,\\
+-\infty, & j>i.
+\end{cases}
+\]
+The mask is lower triangular including the diagonal:
+\[
+\begin{bmatrix}
+0 & -\infty & -\infty & \cdots\\
+0 & 0 & -\infty & \cdots\\
+0 & 0 & 0 & \cdots\\
+\vdots & \vdots & \vdots & \ddots
+\end{bmatrix}.
+\]
+This ensures that the representation at position $i$ depends only on positions $1,\ldots,i$.
+
+\subsection{Padding masks}
+
+Batches often contain sequences of different lengths. They are padded to a common length, and the model must prevent valid query positions from attending to padding keys. A key-padding mask is therefore applied across the key dimension. Depending on the implementation and objective, outputs at padded query positions may also be ignored in the loss or explicitly zeroed.
+
+Padding masks and causal masks solve different problems:
+\begin{itemize}
+  \item Causal mask: blocks access to future positions.
+  \item Padding mask: blocks access to positions that are not real input tokens.
+\end{itemize}
+They can be combined when a decoder processes padded batches. Figure~\ref{fig:attention-mask-patterns} compares the three basic visibility patterns.
+
+\begin{figure}[H]
+\centering
+\input{figures/week01/attention_mask_patterns}
+\caption{Attention masks as query-by-key matrices. Blue cells are allowed; gray cells are blocked. The causal mask permits only the current and previous positions. The padding example assumes the fourth key position is padding.}
+\label{fig:attention-mask-patterns}
+\end{figure}
+
+\subsection{Cross-attention}
+
+Cross-attention connects two different sequences. In an encoder--decoder Transformer, the decoder provides queries, while the encoder output provides keys and values:
+\[
+Q=X_{\mathrm{dec}}W_Q,\qquad
+K=H_{\mathrm{enc}}W_K,\qquad
+V=H_{\mathrm{enc}}W_V.
+\]
+If the encoder sequence has length $T_s$ and the decoder sequence has length $T_t$, then the attention score matrix has shape
+\[
+B\times H\times T_t\times T_s.
+\]
+The decoder queries its source representation. Cross-attention is not causal over the source in the usual encoder--decoder setup, because the encoder has already processed the complete source input. Its information flow is shown in Figure~\ref{fig:cross-attention}.
+
+\begin{figure}[H]
+\centering
+\input{figures/week01/cross_attention}
+\caption{Cross-attention uses decoder states to form queries, while encoder outputs provide keys and values. With source length $T_s$ and target length $T_t$, the score tensor has shape $B\times H\times T_t\times T_s$.}
+\label{fig:cross-attention}
+\end{figure}
+
+\subsection{Encoder-only, decoder-only and encoder--decoder}
+
+\begin{tabularx}{\linewidth}{@{}p{0.17\linewidth}p{0.25\linewidth}X@{}}
+\toprule
+\textbf{Family} & \textbf{Attention pattern} & \textbf{Typical objective/use} \\
+\midrule
+Encoder-only & Bidirectional self-attention. & Often trained with masked-token objectives; useful for contextual representations and classification. Example: BERT~\cite{devlin2019bert}. \\
+Decoder-only & Causal self-attention. & Autoregressive next-token prediction; natural fit for free-form text generation. Examples: GPT-style models~\cite{radford2019gpt2} and LLaMA-style models. \\
+Encoder--decoder & Bidirectional encoder self-attention, causal decoder self-attention, and decoder cross-attention to encoder outputs. & Sequence-to-sequence tasks such as translation and summarization. Example: T5~\cite{raffel2020t5}. \\
+\bottomrule
+\end{tabularx}
+
+\begin{figure}[H]
+\centering
+\input{figures/week01/transformer_families}
+\caption{The main Transformer families differ primarily in their attention patterns and information flow. In the encoder--decoder model, encoder states feed each decoder cross-attention sublayer as keys and values; decoder states supply queries.}
+\label{fig:transformer-families}
+\end{figure}
+
+\subsubsection{Encoder-only: BERT-style}
+The encoder processes the input with bidirectional self-attention. In masked language modelling, selected input tokens are corrupted or hidden and the model is trained to predict them from their surrounding context. Since the model can use both left and right context, the attention mask is not causal.
+
+\subsubsection{Decoder-only: GPT-style}
+The decoder processes tokens using causal self-attention. During training, the model is typically given the full shifted sequence in parallel, with a causal mask ensuring that each position can only use its prefix. During generation, tokens are produced autoregressively. We will study the training/inference distinction and KV caching in Week 3 and the inference module.
+
+\subsubsection{Encoder--decoder: T5-style}
+The encoder reads the source sequence bidirectionally. The decoder generates the target sequence using causal self-attention and cross-attention over the encoder's output. This structure explicitly separates source understanding from target generation.
+
+\note{\textbf{Important distinction.} A decoder-only model can process an entire training sequence in parallel because the causal mask prevents information leakage. Autoregressive generation is sequential across newly generated tokens at inference time; parallel training over sequence positions and sequential generation are not contradictory.}

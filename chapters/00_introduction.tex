@@ -1,0 +1,63 @@
+% ============================================================
+% 00_introduction.tex
+% Front matter: purpose, learning objectives, schedule and
+% shared notation. Kept unnumbered so that Week 1 is Chapter 1.
+% ============================================================
+
+\chapter*{Introduction}
+\phantomsection
+\addcontentsline{toc}{chapter}{Introduction}
+
+\section*{Purpose and learning objectives}
+\phantomsection
+\addcontentsline{toc}{section}{Purpose and learning objectives}
+
+This book rebuilds large language models from their basic operations. The goal is not merely to memorize the attention equation, but to be able to follow every tensor through a layer, explain the role of each operation, distinguish the main model families, and estimate parameters and compute costs.
+
+By the end of the study programme, you should be able to derive, implement and reason about the components that make up a modern decoder-only LLM.
+
+\note{\textbf{Scope.} The first chapter focuses on the original Transformer building blocks and the decoder-only implementation that serves as the baseline for later weeks. Modern variations such as RMSNorm, RoPE, SwiGLU, GQA, MLA, FlashAttention and MoE are intentionally introduced in later modules. We will mention where they fit, but will not conflate them with the baseline architecture.}
+
+\subsection*{Suggested schedule}
+
+\begin{tabularx}{\linewidth}{@{}p{0.17\linewidth}X p{0.19\linewidth}@{}}
+\toprule
+\textbf{Session} & \textbf{Focus} & \textbf{Time} \\
+\midrule
+1 & Token representations, attention and tensor shapes & 1.5--2 h \\
+2 & Multi-head attention, masks and Transformer variants & 1.5--2 h \\
+3 & FFN, residual paths, normalization and cost analysis & 1.5 h \\
+4 & PyTorch implementation, tests and review & 2--2.5 h \\
+\bottomrule
+\end{tabularx}
+
+\section*{Notation and tensor conventions}
+\phantomsection
+\addcontentsline{toc}{section}{Notation and tensor conventions}
+
+We use the following notation throughout the book:
+\begin{center}
+\begin{tabularx}{0.92\linewidth}{@{}l X@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$B$ & Batch size (number of sequences processed together). \\
+$T$ & Sequence length (number of token positions). \\
+$V$ & Vocabulary size. \\
+$\dmodel$ & Hidden/model width, i.e. the dimension of each token representation. \\
+$H$ & Number of attention heads. \\
+$\dhead$ & Dimension of each attention head; typically $\dhead=\dmodel/H$. \\
+$\dff$ & Hidden dimension of the position-wise feed-forward network. \\
+$L$ & Number of Transformer layers/blocks. \\
+$M$ & Additive attention mask, with $0$ for allowed positions and $-\infty$ for disallowed positions. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Unless stated otherwise, hidden states are represented as
+\[
+X\in\R^{B\times T\times\dmodel}.
+\]
+The first axis indexes examples, the second indexes token positions, and the third indexes features. PyTorch's common layout for a batch of hidden states is exactly \shape{(batch, sequence, hidden)}.
+
+\note{\textbf{Shape discipline.} Whenever you read an architecture paper or implement a model, write down the shape of every intermediate tensor. Many attention bugs are shape or broadcasting errors disguised as mathematical errors.}

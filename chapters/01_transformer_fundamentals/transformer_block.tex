@@ -1,0 +1,88 @@
+% ============================================================
+% transformer_block.tex
+% FFN, residual connections, LayerNorm and Pre-LN/Post-LN.
+% ============================================================
+
+\section{Inside a Transformer block}
+
+A Transformer layer alternates attention-based token mixing with a position-wise feed-forward transformation. Residual connections and normalization help make deep stacks trainable.
+
+\begin{figure}[H]
+\centering
+\input{figures/week01/decoder_stack}
+\caption{Where a Transformer block sits in a decoder-only language model. The same block structure is stacked $L$ times before final normalization and the vocabulary projection.}
+\label{fig:decoder-stack}
+\end{figure}
+
+\subsection{Position-wise feed-forward network}
+
+After attention, each token position independently passes through the same two-layer MLP:
+\[
+\FFN(x)=\phi(xW_1+b_1)W_2+b_2,
+\]
+where
+\[
+W_1\in\R^{\dmodel\times\dff},\qquad
+W_2\in\R^{\dff\times\dmodel}.
+\]
+The activation $\phi$ in the original Transformer~\cite{vaswani2017attention} is ReLU. A common baseline choice is $d_{\mathrm{ff}}=4d_{\mathrm{model}}$.
+
+The phrase \emph{position-wise} means that the same MLP is applied separately to each token position. It does not mix information between positions; attention performs that token-to-token mixing.
+
+\subsection{Residual connections}
+
+A residual connection adds a sublayer's input to its output:
+\[
+x_{\mathrm{out}}=x_{\mathrm{in}}+f(x_{\mathrm{in}}).
+\]
+It gives the network an identity path through which information and gradients can flow~\cite{he2016resnet}. In a standard Transformer block, there is typically one residual connection around attention and another around the FFN.
+
+\subsection{Layer normalization}
+
+For a vector $x\in\R^d$, LayerNorm~\cite{ba2016layernorm} computes statistics over the feature dimension:
+\[
+\mu=\frac{1}{d}\sum_{i=1}^{d}x_i,
+\qquad
+\sigma^2=\frac{1}{d}\sum_{i=1}^{d}(x_i-\mu)^2,
+\]
+then
+\[
+\LayerNorm(x)_i=\gamma_i\frac{x_i-\mu}{\sqrt{\sigma^2+\epsilon}}+\beta_i.
+\]
+The scale $\gamma$ and shift $\beta$ are learned. LayerNorm is applied independently at each token position, over the feature coordinates.
+
+\subsection{Post-LN and Pre-LN}
+
+There are two common placements of normalization. In simplified notation, let $A$ denote attention and $F$ denote the FFN.
+
+\textbf{Post-LN} (the original Transformer arrangement):
+\begin{align*}
+h &= \LayerNorm(x + A(x)),\\
+y &= \LayerNorm(h + F(h)).
+\end{align*}
+
+\textbf{Pre-LN} (widely used in modern decoder-only models):
+\begin{align*}
+h &= x + A(\LayerNorm(x)),\\
+y &= h + F(\LayerNorm(h)).
+\end{align*}
+
+The key structural difference is whether normalization is applied before or after each residual addition. Pre-LN provides a more direct identity path through the stack and is often easier to optimize at depth, although exact stability and performance depend on the full architecture and training setup.
+
+\subsection{A baseline block diagram in equations}
+
+A pre-LN decoder block can be written as
+\begin{align*}
+h^{(\ell)} &= x^{(\ell)} + \operatorname{CausalMHA}(\operatorname{LN}_1(x^{(\ell)})),\\
+x^{(\ell+1)} &= h^{(\ell)} + \FFN(\operatorname{LN}_2(h^{(\ell)})).
+\end{align*}
+The block preserves the model width: if $x^{(\ell)}$ has shape $(B,T,\dmodel)$, so does $x^{(\ell+1)}$. Figure~\ref{fig:preln-transformer-block} makes the two residual paths explicit.
+
+\begin{figure}[H]
+\centering
+\input{figures/week01/preln_transformer_block}
+\caption{A pre-LayerNorm causal Transformer block. The residual stream bypasses each sublayer and is added to that sublayer's output. The attention and FFN preserve the hidden width $\dmodel$.}
+\label{fig:preln-transformer-block}
+\end{figure}
+
+\caution{Do not mix the original Transformer's Post-LN/ReLU design with a modern decoder's Pre-LN/SwiGLU design and call the result the original architecture. They are related Transformer blocks, but the details matter. In Week 2, we will deliberately upgrade the baseline to a LLaMA-style block.}

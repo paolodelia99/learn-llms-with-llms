@@ -1,0 +1,108 @@
+% ============================================================
+% attention.tex
+% Scaled dot-product attention: derivation, shapes and diagram.
+% ============================================================
+
+\section{Scaled dot-product attention}
+
+\subsection{Intuition: queries, keys and values}
+
+Attention allows each token position to build a representation by taking a weighted combination of information from other positions. The three roles are:
+\begin{itemize}
+  \item A \keyterm{query} describes what the current position is looking for.
+  \item A \keyterm{key} describes what each candidate position offers for matching.
+  \item A \keyterm{value} contains the information that will be aggregated if that position receives attention.
+\end{itemize}
+
+These are learned projections of the same input hidden states in ordinary self-attention. They are not three separate input streams.
+
+\subsection{Linear projections}
+
+For a single attention head, define learned matrices
+\[
+W_Q,W_K\in\R^{\dmodel\times\dhead},
+\qquad
+W_V\in\R^{\dmodel\times d_v}.
+\]
+Ignoring biases for the moment:
+\[
+Q=XW_Q,\qquad K=XW_K,\qquad V=XW_V.
+\]
+For one sequence, the shapes are
+\[
+X:T\times\dmodel,\quad
+Q:T\times\dhead,\quad
+K:T\times\dhead,\quad
+V:T\times d_v.
+\]
+For batched inputs, prepend the batch dimension. In the standard equal-width case, $d_v=\dhead$.
+
+\subsection{Similarity scores}
+
+The unnormalized compatibility score between query position $i$ and key position $j$ is their dot product:
+\[
+s_{ij}=q_i k_j\transpose.
+\]
+In matrix form:
+\[
+S=QK\transpose\in\R^{T\times T}.
+\]
+Each row corresponds to one query position; each column corresponds to one key position. A large score means the query and key are highly compatible in the learned representation space.
+
+\subsection{Why divide by \texorpdfstring{$\sqrt{\dhead}$}{sqrt(d\_h)}?}
+
+Assume, as a rough initialization argument, that the components of $q$ and $k$ are independent, zero-mean random variables with unit variance. Their dot product is
+\[
+q\cdot k=\sum_{r=1}^{\dhead}q_rk_r.
+\]
+Each product has mean approximately zero and variance approximately one, so the sum has variance approximately $\dhead$ and standard deviation approximately $\sqrt{\dhead}$. As the head dimension grows, unscaled logits can therefore become large in magnitude.
+
+Large-magnitude logits can push softmax towards saturated probabilities, where gradients become small. Scaling controls the typical logit magnitude:
+\[
+\widetilde{S}=\frac{QK\transpose}{\sqrt{\dhead}}.
+\]
+This is the origin of the scaling factor. The assumptions are an explanatory initialization model, not a claim that trained query and key components remain independent standard Gaussians.
+
+\subsection{Softmax and value aggregation}
+
+Apply softmax row-wise, optionally after adding a mask $M$:
+\[
+A=\softmax\left(\frac{QK\transpose}{\sqrt{\dhead}}+M\right).
+\]
+Each row of $A$ is a probability distribution over the key positions that are allowed to be attended to. The output is
+\[
+\boxed{\Attention(Q,K,V)
+=\softmax\left(\frac{QK\transpose}{\sqrt{\dhead}}+M\right)V.}
+\]
+
+\begin{figure}[H]
+\centering
+\input{figures/week01/scaled_dot_product_attention}
+\caption{Scaled dot-product attention. $Q$ and $K$ determine the attention weights, while $V$ supplies the vectors that are mixed. The mask is added to the logits before softmax.}
+\label{fig:scaled-dot-product-attention}
+\end{figure}
+The complete dataflow is illustrated in Figure~\ref{fig:scaled-dot-product-attention}. The shape of $A$ is $T\times T$ and the output shape is $T\times d_v$ for one sequence.
+
+\note{\textbf{Interpretation.} Attention is a content-dependent weighted sum. The weights depend on the query--key similarities; the vectors being mixed are the values. The output is not simply a similarity score and is not a weighted sum of the keys.}
+
+\subsection{The complete shape flow}
+
+For a batch of size $B$, sequence length $T$, and one head of width $d_h$:
+\begin{center}
+\begin{tabularx}{0.98\linewidth}{@{}l X l@{}}
+\toprule
+\textbf{Operation} & \textbf{Expression} & \textbf{Shape} \\
+\midrule
+Input hidden states & $X$ & $B\times T\times d_{\mathrm{model}}$ \\
+Query projection & $Q=XW_Q$ & $B\times T\times d_h$ \\
+Key projection & $K=XW_K$ & $B\times T\times d_h$ \\
+Value projection & $V=XW_V$ & $B\times T\times d_h$ \\
+Similarity scores & $QK\transpose$ & $B\times T\times T$ \\
+Scaled/masked scores & $QK\transpose/\sqrt{d_h}+M$ & $B\times T\times T$ \\
+Attention weights & $A=\softmax(\cdot)$ & $B\times T\times T$ \\
+Weighted values & $AV$ & $B\times T\times d_h$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+For multi-head attention, an explicit head axis is added to the score and value tensors. We derive that next.

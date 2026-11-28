@@ -1,0 +1,17 @@
+% Figure body: cross-attention between decoder queries and encoder states.
+% Used by chapters/01_transformer_fundamentals/transformer_architectures.tex
+\resizebox{0.88\linewidth}{!}{%
+\begin{tikzpicture}
+  \node[flowbox, text width=24mm] (src) at (0,1.25) {Encoder output\\$H_{\mathrm{enc}}$};
+  \node[opbox, text width=30mm] (kv) at (3.15,1.25) {Key/value projections\\$K,V$ from encoder};
+  \node[flowbox, text width=24mm] (dec) at (0,-1.15) {Decoder hidden states\\$X_{\mathrm{dec}}$};
+  \node[opbox, text width=30mm] (q) at (3.15,-1.15) {Query projection\\$Q$ from decoder};
+  \node[flowbox, text width=30mm] (attn) at (6.35,0.05) {Cross-attention\\$\Attention(Q,K,V)$};
+  \node[flowbox, text width=23mm] (out) at (9.35,0.05) {Updated decoder\\states};
+  \draw[flowarrow] (src.east) -- (kv.west);
+  \draw[flowarrow] (dec.east) -- (q.west);
+  \draw[flowarrow] (q.east) -- (attn.west);
+  \draw[flowarrow] (kv.east) -- ++(8mm,0) |- (attn.north);
+  \draw[flowarrow] (attn) -- (out);
+\end{tikzpicture}%
+}

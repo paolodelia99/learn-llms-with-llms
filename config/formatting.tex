@@ -1,0 +1,106 @@
+% ============================================================
+% formatting.tex
+% Colours, page layout, headings, headers/footers, TikZ styles
+% and code-listing style. This file decides how the book *looks*.
+% ============================================================
+
+% ---------- Colours ----------
+\definecolor{navy}{HTML}{17365D}
+\definecolor{blue}{HTML}{1F6EAA}
+\definecolor{pale}{HTML}{EDF4FA}
+\definecolor{palegray}{HTML}{F4F6F8}
+\definecolor{codegreen}{HTML}{236B45}
+\definecolor{codegray}{HTML}{5E6872}
+\definecolor{codered}{HTML}{9C3030}
+
+% ---------- Hyperlinks and PDF metadata ----------
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  urlcolor=blue,
+  citecolor=navy,
+  pdftitle={Understanding Large Language Models},
+  pdfauthor={LLM Study Notes},
+  pdfsubject={A mathematical and systems-oriented study of large language models}
+}
+
+% ---------- Paragraphs and lists ----------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist[itemize]{leftmargin=1.5em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=2pt,topsep=3pt}
+
+% ---------- Table of contents depth ----------
+\setcounter{tocdepth}{2}
+
+% ---------- Chapter and section headings ----------
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{navy}}
+  {\chaptertitlename\ \thechapter}{18pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-18pt}{32pt}
+
+\titleformat{\section}
+  {\Large\bfseries\color{navy}}{\thesection}{0.65em}{}
+\titleformat{\subsection}
+  {\large\bfseries\color{blue}}{\thesubsection}{0.65em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{navy}}{\thesubsubsection}{0.65em}{}
+
+% ---------- Headers and footers ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textcolor{navy}{LLM Study Notes}}
+\fancyhead[R]{\textcolor{codegray}{\nouppercase{\leftmark}}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Chapter-opening pages keep a page number but no rule/header.
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% ---------- Architecture diagram styles (TikZ) ----------
+\tikzset{
+  flowbox/.style={draw=navy, fill=pale, rounded corners=2pt, align=center,
+                  text width=21mm, minimum height=8mm, inner sep=3pt,
+                  font=\small},
+  opbox/.style={draw=blue, fill=white, rounded corners=2pt, align=center,
+                text width=22mm, minimum height=8mm, inner sep=3pt,
+                font=\small},
+  mutedbox/.style={draw=codegray, fill=palegray, rounded corners=2pt,
+                   align=center, text width=23mm, minimum height=8mm,
+                   inner sep=3pt, font=\small},
+  sumcircle/.style={circle, draw=navy, fill=white, thick, minimum size=6mm,
+                    inner sep=0pt, font=\small\bfseries},
+  flowarrow/.style={-{Stealth[length=2mm]}, thick, draw=navy},
+  skiparrow/.style={-{Stealth[length=2mm]}, thick, dashed, draw=codegreen},
+  softarrow/.style={-{Stealth[length=2mm]}, thick, draw=codegray},
+  paneltitle/.style={font=\small\bfseries, text=navy},
+  tensorlabel/.style={font=\scriptsize\ttfamily, text=codegray}
+}
+
+% ---------- Code style ----------
+\lstdefinestyle{pythonstyle}{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{navy}\bfseries,
+  commentstyle=\color{codegreen}\itshape,
+  stringstyle=\color{codered},
+  numbers=left,
+  numberstyle=\tiny\color{codegray},
+  stepnumber=1,
+  numbersep=8pt,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=true,
+  frame=single,
+  rulecolor=\color{black!18},
+  backgroundcolor=\color{palegray},
+  tabsize=4,
+  columns=fullflexible,
+  keepspaces=true,
+  captionpos=b
+}
+\lstset{style=pythonstyle}

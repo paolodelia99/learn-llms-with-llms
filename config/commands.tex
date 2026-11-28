@@ -1,0 +1,33 @@
+% ============================================================
+% commands.tex
+% Shared mathematical notation and semantic macros.
+% Every chapter must use these definitions instead of ad-hoc
+% notation, so that symbols stay consistent across the book.
+% ============================================================
+
+% ---------- Operators ----------
+\DeclareMathOperator{\softmax}{softmax}
+\DeclareMathOperator{\LayerNorm}{LayerNorm}
+\DeclareMathOperator{\RMSNorm}{RMSNorm}
+\DeclareMathOperator{\FFN}{FFN}
+\DeclareMathOperator{\Attention}{Attention}
+
+% ---------- Number sets and linear algebra ----------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\transpose}{^{\mathsf T}}
+\newcommand{\vect}[1]{\mathbf{#1}}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+% ---------- Model dimensions ----------
+\newcommand{\dmodel}{d_{\mathrm{model}}}
+\newcommand{\dhead}{d_h}
+\newcommand{\dff}{d_{\mathrm{ff}}}
+\newcommand{\Bsize}{B}
+\newcommand{\Tlen}{T}
+\newcommand{\bigo}{\mathcal{O}}
+\newcommand{\shape}[1]{\texttt{#1}}
+
+% ---------- Semantic markup ----------
+\newcommand{\keyterm}[1]{\textbf{\textcolor{navy}{#1}}}
+\newcommand{\note}[1]{\par\noindent\colorbox{pale}{\parbox{0.965\linewidth}{#1}}\par}
+\newcommand{\caution}[1]{\par\noindent\colorbox{palegray}{\parbox{0.965\linewidth}{\textbf{Caution. }#1}}\par}

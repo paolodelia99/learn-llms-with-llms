@@ -1,0 +1,39 @@
+% Figure body: encoder-only, decoder-only and encoder-decoder families.
+% Used by chapters/01_transformer_fundamentals/transformer_architectures.tex
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+  % Encoder-only panel
+  \node[paneltitle, align=center, text width=38mm] at (1.55,1.00) {Encoder-only\\(BERT-style)};
+  \node[flowbox, text width=34mm] (e0) at (1.55,0) {Input tokens + positions};
+  \node[opbox, text width=34mm] (e1) at (1.55,-1.00) {Bidirectional self-attention};
+  \node[opbox, text width=34mm] (e2) at (1.55,-2.00) {Position-wise FFN};
+  \node[flowbox, text width=34mm] (e3) at (1.55,-3.00) {Contextual representations};
+  \draw[flowarrow] (e0.south) -- (e1.north);
+  \draw[flowarrow] (e1.south) -- (e2.north);
+  \draw[flowarrow] (e2.south) -- (e3.north);
+  % Decoder-only panel
+  \node[paneltitle, align=center, text width=38mm] at (5.85,1.00) {Decoder-only\\(GPT-style)};
+  \node[flowbox, text width=34mm] (d0) at (5.85,0) {Prefix tokens + positions};
+  \node[opbox, text width=34mm] (d1) at (5.85,-1.00) {Causal self-attention};
+  \node[opbox, text width=34mm] (d2) at (5.85,-2.00) {Position-wise FFN};
+  \node[flowbox, text width=34mm] (d3) at (5.85,-3.00) {Next-token logits};
+  \draw[flowarrow] (d0.south) -- (d1.north);
+  \draw[flowarrow] (d1.south) -- (d2.north);
+  \draw[flowarrow] (d2.south) -- (d3.north);
+  % Encoder-decoder panel. K,V are routed around the right edge into cross-attention.
+  \node[paneltitle, align=center, text width=42mm] at (10.75,1.00) {Encoder--decoder\\(T5-style)};
+  \node[flowbox, text width=34mm] (s0) at (10.75,0) {Source tokens};
+  \node[opbox, text width=34mm] (s1) at (10.75,-1.00) {Bidirectional encoder};
+  \node[flowbox, text width=34mm] (s2) at (10.75,-2.00) {Encoder states ($K,V$)};
+  \node[flowbox, text width=34mm] (t0) at (10.75,-3.20) {Target prefix};
+  \node[opbox, text width=34mm] (t1) at (10.75,-4.20) {Causal self-attention};
+  \node[opbox, text width=34mm] (t2) at (10.75,-5.20) {Cross-attention\\(decoder queries)};
+  \node[opbox, text width=34mm] (t3) at (10.75,-6.20) {Decoder FFN + output head};
+  \draw[flowarrow] (s0.south) -- (s1.north);
+  \draw[flowarrow] (s1.south) -- (s2.north);
+  \draw[flowarrow] (t0.south) -- (t1.north);
+  \draw[flowarrow] (t1.south) -- (t2.north);
+  \draw[flowarrow] (t2.south) -- (t3.north);
+  \draw[flowarrow] (s2.east) -- ++(8mm,0) |- node[pos=0.24, right, font=\scriptsize] {$K,V$} (t2.east);
+\end{tikzpicture}%
+}

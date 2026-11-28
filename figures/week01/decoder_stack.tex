@@ -1,0 +1,17 @@
+% Figure body: position of a Transformer block in a decoder-only stack.
+% Used by chapters/01_transformer_fundamentals/transformer_block.tex
+\resizebox{0.96\linewidth}{!}{%
+\begin{tikzpicture}[node distance=6mm and 6mm]
+  \node[flowbox, text width=22mm] (emb) {Token + position\\embeddings};
+  \node[opbox, right=of emb, text width=23mm] (b1) {Transformer\\block 1};
+  \node[mutedbox, right=of b1, text width=17mm] (dots) {$\cdots$\\repeat $L$ times};
+  \node[opbox, right=of dots, text width=23mm] (bl) {Transformer\\block $L$};
+  \node[opbox, right=of bl, text width=18mm] (ln) {Final\\normalization};
+  \node[flowbox, right=of ln, text width=18mm] (head) {LM head\\logits};
+  \draw[flowarrow] (emb) -- (b1);
+  \draw[flowarrow] (b1) -- (dots);
+  \draw[flowarrow] (dots) -- (bl);
+  \draw[flowarrow] (bl) -- (ln);
+  \draw[flowarrow] (ln) -- (head);
+\end{tikzpicture}%
+}

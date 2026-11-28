@@ -1,0 +1,15 @@
+% ============================================================
+% outlook.tex
+% ============================================================
+
+\section{Looking ahead: Week 2}
+
+Week 2 turns the baseline block into a modern decoder-only architecture. The core questions will be:
+\begin{itemize}
+  \item Why do many modern LLMs use Pre-LN and RMSNorm?
+  \item How does SwiGLU differ from a standard ReLU/GELU FFN?
+  \item Why does RoPE encode relative position information through rotations?
+  \item How do these choices change the equations, parameter count and behavior of a Transformer block?
+\end{itemize}
+
+The implementation from this week should remain the baseline. Make each Week 2 change as a separate, testable modification so that you can measure and understand its effect rather than replacing several components at once.

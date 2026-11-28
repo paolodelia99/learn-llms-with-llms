@@ -1,0 +1,110 @@
+% ============================================================
+% complexity.tex
+% Parameter counts and leading-order FLOPs.
+% ============================================================
+
+\section{Parameter count and computational complexity}
+\label{sec:complexity}
+
+This section provides estimates useful for sanity-checking model configurations. Exact counts vary with biases, embedding tying, vocabulary size, normalization choices and implementation details.
+
+\subsection{Parameters in a standard Transformer block}
+
+Let $d=\dmodel$. Ignoring biases and normalization parameters:
+\begin{itemize}
+  \item Query, key and value projections: $3d^2$ parameters.
+  \item Attention output projection: $d^2$ parameters.
+  \item FFN first projection: $d\,\dff$ parameters.
+  \item FFN second projection: $\dff d$ parameters.
+\end{itemize}
+Thus,
+\[
+N_{\mathrm{block,weights}}=4d^2+2d\,\dff.
+\]
+For $\dff=4d$:
+\[
+\boxed{N_{\mathrm{block,weights}}\approx 12d^2.}
+\]
+The number of heads does not alter this leading parameter count when the total model width is held fixed.
+
+If the linear layers have biases, they add $3d+d+\dff+d=2\dff+4d$ parameters. Two LayerNorms add $4d$ trainable scale/shift parameters. For $\dff=4d$, this is an additional $12d$ parameters per block.
+
+\subsection{Embeddings and output head}
+
+The token embedding matrix has
+\[
+N_{\mathrm{token\ embed}}=Vd
+\]
+parameters. Learned absolute position embeddings of maximum length $T_{\max}$ add $T_{\max}d$ parameters. An untied output language-model head adds another $Vd$ parameters. If input embeddings and output head are tied, that $Vd$ matrix is shared rather than counted twice.
+
+\subsection{Approximate forward-pass FLOPs}
+
+We use the convention that one multiply-add counts as two floating-point operations (FLOPs). For batch size $B$, sequence length $T$, and model width $d$:
+
+\textbf{Linear projections.} The four attention projections (Q, K, V and output) cost approximately
+\[
+8BTd^2\quad\text{FLOPs}.
+\]
+The two FFN projections cost approximately
+\[
+4BTd\,\dff\quad\text{FLOPs}.
+\]
+For $\dff=4d$, these two groups total approximately $24BTd^2$ FLOPs per layer.
+
+\textbf{Attention matrix products.} The $QK\transpose$ product and the attention-weighted $AV$ product each require approximately $BT^2d$ multiply-adds. Together they cost
+\[
+4BT^2d\quad\text{FLOPs}.
+\]
+Softmax, masking, normalization and activation operations add further work, omitted from this leading-order estimate.
+
+A rough per-layer forward-pass estimate is therefore
+\[
+\boxed{\operatorname{FLOPs}_{\mathrm{layer}}
+\approx 24BTd^2+4BT^2d}
+\]
+when $\dff=4d$, using the stated FLOP convention. The first term comes from dense projections and FFN; the second comes from the quadratic attention matrix products.
+
+\subsection{What the complexity tells us}
+
+The attention matrix has $T\times T$ entries per head, so conventional full attention has a quadratic sequence-length component. The projection and FFN work scale linearly with $T$ for fixed width. At short and moderate sequence lengths, dense linear layers can be a large fraction of total compute; at sufficiently long sequence lengths, the attention matrix products become increasingly important.
+
+This distinction motivates later topics:
+\begin{itemize}
+  \item FlashAttention reduces memory traffic and avoids materializing the full attention matrix in high-bandwidth memory; it does not change exact dense attention's quadratic arithmetic complexity.
+  \item GQA/MQA/MLA reduce the amount of key/value state stored for autoregressive decoding.
+  \item Sparse or linear attention methods alter how information across long sequences is computed.
+\end{itemize}
+
+\subsection{Worked parameter-count example: GPT-2 small}
+
+Use the familiar GPT-2 small configuration:
+\[
+L=12,\quad d=768,\quad \dff=3072,\quad
+V=50{,}257,\quad T_{\max}=1024.
+\]
+Assume the original GPT-2-style block with biased linear layers, two LayerNorms per block, a final LayerNorm, learned token and position embeddings, and tied token embedding/output weights~\cite{radford2019gpt2}.
+
+For one block, the parameter count is:
+\begin{align*}
+N_{\mathrm{block}}
+&=\underbrace{12d^2}_{\text{four attention/FFN matrices}} \\
+&\quad+\underbrace{(3d+d+4d+d)}_{\text{linear biases}} \\
+&\quad+\underbrace{4d}_{\text{two LayerNorms}}\\
+&=12d^2+13d\\
+&=7{,}087{,}872.
+\end{align*}
+Across 12 blocks:
+\[
+12\times 7{,}087{,}872=85{,}054{,}464.
+\]
+The embeddings and final normalization add:
+\begin{align*}
+N_{\mathrm{token\ embed}} &= 50{,}257\times768=38{,}597{,}376,\\
+N_{\mathrm{position\ embed}} &= 1{,}024\times768=786{,}432,\\
+N_{\mathrm{final\ LN}} &= 2\times768=1{,}536.
+\end{align*}
+Therefore,
+\[
+\boxed{N_{\mathrm{GPT2\ small}}=124{,}439{,}808\approx124.4\text{ million}.}
+\]
+This matches the commonly cited approximately 124M parameter size. The count assumes tied input/output embeddings; an untied output head would add another $Vd$ parameters.
