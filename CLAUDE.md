@@ -7,7 +7,7 @@ Read it before making changes.
 
 ## Quick reference
 
-- Build: `latexmk -pdf -interaction=nonstopmode -jobname=llm_study -outdir=output main.tex`
+- Build: `make` (pdflatex + BibTeX sequence; PDF is `main.pdf`)
 - Test: `cd code/week01 && python tests.py`
 - Commits: Conventional Commits, e.g. `docs(repo): update agent guidance`
 - Never commit generated PDFs or LaTeX auxiliary files.

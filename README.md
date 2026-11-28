@@ -12,7 +12,7 @@ runnable PyTorch code live outside the prose so they can be reused and tested.
 ├── references.bib               # Shared BibTeX database
 ├── README.md
 ├── CHANGELOG.md
-├── Makefile                     # latexmk shortcuts
+├── Makefile                     # local build shortcuts
 │
 ├── config/
 │   ├── packages.tex             # Package loading
@@ -42,28 +42,38 @@ runnable PyTorch code live outside the prose so they can be reused and tested.
 │       ├── attention.py
 │       ├── transformer_block.py
 │       └── tests.py
-│
-└── output/                      # Build artefacts (PDF is git-ignored)
 ```
 
 Only `main.tex` decides the order of the book. Chapters are composed with
 `\input`, which supports nested inclusion and does not force page breaks.
 
+`main.pdf` and the LaTeX auxiliary files are generated in the project root and
+are git-ignored. The `output/` directory is not used.
+
 ## Building
 
-Requirements: a TeX distribution (TeX Live or MiKTeX) with `latexmk`, plus
-Python 3 and PyTorch for the labs.
+Requirements: a TeX distribution (TeX Live or MiKTeX), plus Python 3 and PyTorch
+for the labs. `latexmk` additionally needs Perl.
 
 ```sh
-# Full build (multiple passes + BibTeX handled automatically)
-latexmk -pdf -interaction=nonstopmode -jobname=llm_study -outdir=output main.tex
+# Portable build: pdflatex + BibTeX + two more pdflatex passes
+make
 
-# Or through the Makefile
-make          # build output/llm_study.pdf
+# Or run the same sequence directly
+pdflatex -interaction=nonstopmode -file-line-error main.tex
+bibtex main
+pdflatex -interaction=nonstopmode -file-line-error main.tex
+pdflatex -interaction=nonstopmode -file-line-error main.tex
+
+# Alternative when latexmk and Perl are available
+latexmk -pdf -interaction=nonstopmode -file-line-error main.tex
+
 make clean    # remove generated files
 ```
 
-The PDF is written to `output/llm_study.pdf` and is intentionally not committed.
+The PDF is written to `main.pdf` in the project root and is intentionally not
+committed. MiKTeX can install missing packages on the fly; enable its
+auto-install feature if a package is not found.
 
 Run the code checks with:
 
@@ -102,9 +112,12 @@ The repository — not a numbered pile of `.tex` files — is the source of trut
 
 ```sh
 git add .
-git commit -m "Add Week 2: Modern Transformer architectures"
+git commit -m "feat(week02): add Modern Transformer architectures"
 git tag -a v0.2.0 -m "Week 2 completed"
 ```
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/);
+see `AGENTS.md` for the allowed types and scopes.
 
 Suggested semantic versioning: `v0.1.0` after Week 1, `v0.2.0` after Week 2,
 `v1.0.0` for the first complete edition, patch releases for corrections and

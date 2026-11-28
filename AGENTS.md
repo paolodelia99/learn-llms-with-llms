@@ -45,24 +45,32 @@ chapters/
 
 figures/week01/              TikZ figure bodies only
 code/week01/                 runnable Python used by the listings
-output/                      build artefacts; PDF is git-ignored
 ```
+
+`main.pdf` and the LaTeX auxiliary files are generated in the project root and
+are git-ignored. Do not use an `output/` directory.
 
 A chapter directory may contain as many topic files as needed. `chapter.tex`
 must contain only the `\chapter` declaration, labels, and `\input` lines.
 
 ## Build and test
 
-Requirements: TeX Live or MiKTeX with `latexmk`, plus Python 3 and PyTorch for
-the labs.
+Requirements: TeX Live or MiKTeX, plus Python 3 and PyTorch for the labs.
+`latexmk` additionally needs Perl, so prefer the portable sequence below when
+Perl is unavailable.
 
 ```sh
-# Build the PDF into output/llm_study.pdf
-latexmk -pdf -interaction=nonstopmode -jobname=llm_study -outdir=output main.tex
-
-# Or use the Makefile (where make is available)
+# Portable build in the project root (pdflatex + BibTeX + two more passes)
 make
-make clean
+
+# Or run the sequence directly
+pdflatex -interaction=nonstopmode -file-line-error main.tex
+bibtex main
+pdflatex -interaction=nonstopmode -file-line-error main.tex
+pdflatex -interaction=nonstopmode -file-line-error main.tex
+
+# Alternative when latexmk and Perl are available
+latexmk -pdf -interaction=nonstopmode -file-line-error main.tex
 ```
 
 ```sh
@@ -71,8 +79,8 @@ cd code/week01
 python tests.py
 ```
 
-`output/` is tracked only through `.gitkeep`. Never commit generated PDFs,
-`.aux`, `.log`, `.bbl`, or other build artefacts.
+The PDF is `main.pdf` in the project root. Never commit PDFs, `.aux`, `.log`,
+`.bbl`, or other build artefacts.
 
 If the TeX or Python toolchain is unavailable in your environment, say so
 explicitly. Do not claim a successful build or test run that you did not
@@ -90,6 +98,10 @@ execute.
   `main.tex`; leave the commented placeholders in place until the content is
   ready.
 - Do not reintroduce a monolithic document or duplicate a section in two files.
+- Keep the package load order in `config/packages.tex`: load `hyperref` last,
+  after `float`, `titlesec` and the other packages that patch captions or
+  sectioning. Loading `float` after `hyperref` produces duplicate figure
+  anchors.
 
 ### Notation and style
 
@@ -179,7 +191,8 @@ version tags for milestones: `v0.1.0` after Week 1, `v0.2.0` after Week 2,
 ## Verification before finishing
 
 - Build the book and check for errors, undefined references and missing
-  citations. `latexmk` must finish successfully.
+  citations. The final pass must finish without errors or undefined
+  references/citations.
 - Run the relevant `code/weekNN/tests.py` checks when Python changed.
 - Confirm that every `\input`, `\lstinputlisting` and `\cite` target exists.
 - Check `git status`: no generated files or `__pycache__` should be staged.
@@ -187,7 +200,7 @@ version tags for milestones: `v0.1.0` after Week 1, `v0.2.0` after Week 2,
 
 ## Avoid
 
-- Committing `output/*.pdf` or any generated LaTeX auxiliary file.
+- Committing `main.pdf` or any generated LaTeX auxiliary file.
 - Duplicating code, figures, or references across files.
 - Renaming or deleting unfamiliar files without inspecting them first.
 - Rewriting existing explanations wholesale when a targeted edit is enough.

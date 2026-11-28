@@ -14,9 +14,9 @@
 *.bcf
 *.xdv
 
-# Build output
-output/*
-!output/.gitkeep
+# Local build output
+output/
+*.pdf
 
 # Python
 __pycache__/

@@ -6,6 +6,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Load `hyperref` after `float`, which removes duplicate figure anchors from
+  the PDF.
+- Widen cramped diagram labels and use normal float placement for the two large
+  overview figures, removing an overfull box and a large layout gap.
+
+### Changed
+
+- Build the PDF locally in the project root as `main.pdf`; the `output/`
+  directory is no longer used and is git-ignored.
+- `make` now runs a Perl-free `pdflatex` + BibTeX sequence, with `latexmk`
+  available as an alternative target.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
