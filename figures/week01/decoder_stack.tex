@@ -6,7 +6,7 @@
   \node[opbox, right=of emb, text width=23mm] (b1) {Transformer\\block 1};
   \node[mutedbox, right=of b1, text width=17mm] (dots) {$\cdots$\\repeat $L$ times};
   \node[opbox, right=of dots, text width=23mm] (bl) {Transformer\\block $L$};
-  \node[opbox, right=of bl, text width=18mm] (ln) {Final\\normalization};
+  \node[opbox, right=of bl, text width=21mm] (ln) {Final\\normalization};
   \node[flowbox, right=of ln, text width=18mm] (head) {LM head\\logits};
   \draw[flowarrow] (emb) -- (b1);
   \draw[flowarrow] (b1) -- (dots);

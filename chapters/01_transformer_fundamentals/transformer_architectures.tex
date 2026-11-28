@@ -63,7 +63,7 @@ B\times H\times T_t\times T_s.
 \]
 The decoder queries its source representation. Cross-attention is not causal over the source in the usual encoder--decoder setup, because the encoder has already processed the complete source input. Its information flow is shown in Figure~\ref{fig:cross-attention}.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \input{figures/week01/cross_attention}
 \caption{Cross-attention uses decoder states to form queries, while encoder outputs provide keys and values. With source length $T_s$ and target length $T_t$, the score tensor has shape $B\times H\times T_t\times T_s$.}
@@ -82,7 +82,7 @@ Encoder--decoder & Bidirectional encoder self-attention, causal decoder self-att
 \bottomrule
 \end{tabularx}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \input{figures/week01/transformer_families}
 \caption{The main Transformer families differ primarily in their attention patterns and information flow. In the encoder--decoder model, encoder states feed each decoder cross-attention sublayer as keys and values; decoder states supply queries.}

@@ -4,9 +4,9 @@
   \node[flowbox] (raw) {Raw text\\\texttt{``Hello''}};
   \node[flowbox, right=of raw] (tok) {Tokenizer\\token pieces};
   \node[flowbox, right=of tok] (ids) {Token IDs\\$i_1,\ldots,i_T$};
-  \node[flowbox, right=of ids] (emb) {Embedding lookup\\$E[i_t,:]$};
+  \node[flowbox, right=of ids, text width=24mm] (emb) {Embedding lookup\\$E[i_t,:]$};
   \node[sumcircle, right=8mm of emb] (plus) {$+$};
-  \node[flowbox, right=8mm of plus] (x0) {Initial states\\$X_0\in\R^{B\times T\times d}$};
+  \node[flowbox, right=8mm of plus, text width=27mm] (x0) {Initial states\\$X_0\in\R^{B\times T\times d}$};
   \node[mutedbox, below=8mm of plus] (pos) {Position signal\\$P$};
   \draw[flowarrow] (raw) -- (tok);
   \draw[flowarrow] (tok) -- (ids);
