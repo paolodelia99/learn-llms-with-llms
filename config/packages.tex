@@ -2,6 +2,9 @@
 % packages.tex
 % Package loading only. Keep this file free of layout choices and
 % custom commands so it is easy to audit and reorder.
+%
+% Load order matters: hyperref must come last (after float,
+% titlesec and the other packages that patch captions/sections).
 % ============================================================
 
 % ---------- Encoding and fonts ----------
@@ -30,14 +33,15 @@
 \usepackage{fancyhdr}
 \usepackage{titlesec}
 
-% ---------- Links ----------
-% url must be loaded before hyperref so that \url keeps its link.
-\usepackage{url}
-\usepackage{hyperref}
-
 % ---------- Typography and graphics ----------
 \usepackage{parskip}
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,calc,fit,matrix}
+
+% ---------- Links ----------
+% url before hyperref so that \url keeps its link; hyperref last so
+% that it can patch the caption and sectioning packages above.
+\usepackage{url}
+\usepackage{hyperref}
